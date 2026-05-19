@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+
+# Simple Network Sniffer using Scapy
+
+from scapy.all import sniff, IP, TCP, UDP, ICMP, Raw
+import argparse
+
+
+# Function to process packets
+def process_packet(packet):
+
+    print("\n==============================")
+
+    # Check if packet contains IP layer
+    if packet.haslayer(IP):
+
+        src_ip = packet[IP].src
+        dst_ip = packet[IP].dst
+
+        print(f"Source IP      : {src_ip}")
+        print(f"Destination IP : {dst_ip}")
+
+        # TCP Packets
+        if packet.haslayer(TCP):
+
+            print("Protocol       : TCP")
+            print(f"Source Port    : {packet[TCP].sport}")
+            print(f"Destination Port: {packet[TCP].dport}")
+
+        # UDP Packets
+        elif packet.haslayer(UDP):
+
+            print("Protocol       : UDP")
+            print(f"Source Port    : {packet[UDP].sport}")
+            print(f"Destination Port: {packet[UDP].dport}")
+
+        # ICMP Packets
+        elif packet.haslayer(ICMP):
+
+            print("Protocol       : ICMP")
+
+        else:
+            print("Protocol       : Other")
+
+        # Show payload if available
+        if packet.haslayer(Raw):
+
+            payload = packet[Raw].load
+
+            print("\nPayload Data:")
+            print(payload[:100])   # show first 100 bytes
+
+
+# Main function
+def main():
+
+    parser = argparse.ArgumentParser(description="Simple Network Sniffer")
+
+    parser.add_argument(
+        "-c",
+        "--count",
+        type=int,
+        default=0,
+        help="Number of packets to capture"
+    )
+
+    parser.add_argument(
+        "-f",
+        "--filter",
+        type=str,
+        default=None,
+        help='BPF filter example: "tcp"'
+    )
+
+    args = parser.parse_args()
+
+    print("Starting Network Sniffer...")
+    print("Press CTRL+C to stop.\n")
+
+    sniff(
+        prn=process_packet,
+        count=args.count,
+        filter=args.filter,
+        store=False
+    )
+
+
+# Run program
+if __name__ == "__main__":
+    main()
